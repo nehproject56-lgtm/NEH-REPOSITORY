@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{# Layout of every provider dashboard page: sidebar on the left, page content in the "dash" block #}
+{% block content %}
+{% with me=user.provider_profile %}
+<div class="container py-4">
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <div class="dash-sidebar">
+        <div class="d-flex align-items-center gap-2 px-2 pt-2 pb-3 border-bottom mb-2">
+          {% if me.photo %}<img src="{{ me.photo.url }}" class="rounded-circle" width="44" height="44" style="object-fit:cover" alt="">{% else %}<span class="avatar-initials rounded-circle" style="width:44px;height:44px">{{ me.display_name|slice:":1"|upper }}</span>{% endif %}
+          <div class="min-w-0"><div class="fw-semibold text-truncate">{{ me.display_name }}</div>{% include "providers/_status_badge.html" with p=me %}</div>
+        </div>
+        <nav class="nav flex-column gap-1">
+          <a class="nav-link {% if section == 'overview' %}active{% endif %}" href="{% url 'providers:dashboard' %}"><i class="bi bi-grid"></i>Dashboard</a>
+          <a class="nav-link {% if section == 'profile' %}active{% endif %}" href="{% url 'providers:profile' %}"><i class="bi bi-person"></i>My Profile</a>
+          <a class="nav-link {% if section == 'documents' %}active{% endif %}" href="{% url 'providers:documents' %}"><i class="bi bi-file-earmark-check"></i>Documents</a>
+          <a class="nav-link {% if section == 'services' %}active{% endif %}" href="{% url 'providers:services' %}"><i class="bi bi-tools"></i>My Services</a>
+          <a class="nav-link {% if section == 'bookings' %}active{% endif %}" href="{% url 'providers:bookings' %}"><i class="bi bi-calendar-check"></i>Bookings &amp; Jobs{% if pending_requests %}<span class="badge rounded-pill bg-danger ms-auto">{{ pending_requests }}</span>{% endif %}</a>
+          <a class="nav-link {% if section == 'messages' %}active{% endif %}" href="{% url 'providers:inbox' %}"><i class="bi bi-chat-dots"></i>Messages{% if unread_messages %}<span class="badge rounded-pill bg-danger ms-auto">{{ unread_messages }}</span>{% endif %}</a>
+          <a class="nav-link {% if section == 'earnings' %}active{% endif %}" href="{% url 'providers:earnings' %}"><i class="bi bi-wallet2"></i>Earnings</a>
+        </nav>
+        <div class="border-top mt-2 pt-3 px-1">
+          <div class="small text-muted mb-2">Your availability</div>
+          <form method="post" action="{% url 'providers:set_availability' %}">{% csrf_token %}<div class="btn-group w-100">
+            <button name="availability" value="available" class="btn btn-sm {% if me.is_available_now %}btn-teal{% else %}btn-white{% endif %}">Available</button>
+            <button name="availability" value="unavailable" class="btn btn-sm {% if me.is_available_now %}btn-white{% else %}btn-primary{% endif %}">Unavailable</button></div>
+          </form>
+        </div>
+      </div>
+    </aside>
+    <section class="col-lg-9">
+      {% if not user.email_verified %}
+      <div class="alert alert-warning d-flex align-items-center justify-content-between py-2"><span><i class="bi bi-envelope-exclamation me-2"></i>Your email is not verified yet.</span><a href="{% url 'accounts:verify_email' %}" class="btn btn-sm btn-orange">Verify now</a></div>
+      {% endif %}
+      {% if me.status == 'pending' %}
+      <div class="alert alert-warning"><i class="bi bi-hourglass-split me-1"></i><strong>Pending verification.</strong> Upload your NID and add your services. Customers will see you after the NEH admin verifies your account.</div>
+      {% elif me.status == 'rejected' %}
+      <div class="alert alert-danger"><i class="bi bi-x-circle me-1"></i><strong>Your account was rejected.</strong> {{ me.status_note|default:"Please correct your profile and documents, then contact the NEH admin." }}</div>
+      {% elif me.status == 'suspended' %}
+      <div class="alert alert-secondary"><i class="bi bi-slash-circle me-1"></i><strong>Your account is suspended.</strong> {{ me.status_note|default:"Please contact the NEH admin." }} You can finish running jobs but cannot accept new bookings.</div>
+      {% endif %}
+      {% block dash %}{% endblock %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

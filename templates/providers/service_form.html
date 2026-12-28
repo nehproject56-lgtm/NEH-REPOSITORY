@@ -1,0 +1,29 @@
+{% extends "providers/provider_base.html" %}
+{% block title %}{% if service %}Edit service{% else %}Add service{% endif %}{% endblock %}
+{% block dash %}
+<nav class="small mb-2"><a href="{% url 'providers:services' %}"><i class="bi bi-arrow-left"></i> My Services</a></nav>
+<h1 class="h3 fw-bold mb-4">{% if service %}Edit service{% else %}Add new service{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" novalidate class="card"><div class="card-body p-4">
+  {% csrf_token %}
+  {% include "partials/form_errors.html" %}
+  <div class="row g-3">
+    <div class="col-md-7">{% include "partials/form_field.html" with field=form.title %}</div>
+    <div class="col-md-5">{% include "partials/form_field.html" with field=form.category %}</div>
+  </div>
+  {% include "partials/form_field.html" with field=form.description %}
+  <div class="row g-3">
+    <div class="col-md-6">{% include "partials/form_field.html" with field=form.price %}</div>
+    <div class="col-md-6">{% include "partials/form_field.html" with field=form.price_unit %}</div>
+  </div>
+  <datalist id="price-units"><option value="per visit"><option value="per hour"><option value="per job"><option value="per unit"><option value="per day"></datalist>
+  <div class="mb-3">
+    <div class="form-label">Price type <span class="text-danger">*</span></div>
+    {% for option in form.price_type %}<div class="form-check form-check-inline">{{ option.tag }} <label class="form-check-label" for="{{ option.id_for_label }}">{{ option.choice_label }}</label></div>{% endfor %}
+    <div class="form-text">Negotiable: the customer can offer another price and you decide together. Fixed: customers book at your listed price.</div>
+    {% for e in form.price_type.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+  {% if service.image %}<img src="{{ service.image.url }}" alt="Current image" class="service-thumb mb-2">{% endif %}
+  {% include "partials/form_field.html" with field=form.image %}
+  <button class="btn btn-teal">{% if service %}Save changes{% else %}Add service{% endif %}</button> <a href="{% url 'providers:services' %}" class="btn btn-white">Cancel</a>
+</div></form>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "providers/provider_base.html" %}
+{% load neh_tags %}
+{% block title %}Provider Dashboard{% endblock %}
+{% block dash %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="h3 fw-bold mb-0">Welcome, {{ user.first_name_display }} 👋</h1><p class="text-muted mb-0">Here is what is happening with your work today.</p></div>
+  <a href="{% url 'providers:service_add' %}" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i>Add service</a>
+</div>
+
+{% url 'providers:bookings' as bookings_url %}{% url 'providers:earnings' as earnings_url %}
+<div class="row g-3 mb-4">
+  {% include "providers/_stat.html" with href=bookings_url value=stats.total label="Total requests" icon="calendar3" color="navy" %}
+  {% include "providers/_stat.html" with href=bookings_url|add:"?status=pending" value=stats.pending label="Pending requests" icon="hourglass-split" color="orange" %}
+  {% include "providers/_stat.html" with href=bookings_url|add:"?status=accepted" value=stats.accepted label="Accepted" icon="hand-thumbs-up" color="teal" %}
+  {% include "providers/_stat.html" with href=bookings_url|add:"?status=active" value=stats.active label="Active jobs" icon="tools" color="navy" %}
+  {% include "providers/_stat.html" with href=bookings_url|add:"?status=completed" value=stats.completed label="Completed jobs" icon="check2-circle" color="teal" %}
+  {% include "providers/_stat.html" with href=earnings_url value=earnings.total|taka label="Total earnings" icon="cash-stack" color="teal" %}
+  {% include "providers/_stat.html" with href=earnings_url value=earnings.pending|taka label="Pending payouts" icon="wallet2" color="orange" %}
+</div>
+
+{% if not has_services or not has_documents %}
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h6 fw-semibold mb-3">Finish setting up your account</h2>
+  {% if not has_documents %}<div class="d-flex justify-content-between align-items-center gap-2 py-2"><span><i class="bi bi-file-earmark-arrow-up text-orange me-2"></i>Upload your NID for verification</span><a href="{% url 'providers:documents' %}" class="btn btn-sm btn-orange">Upload</a></div>{% endif %}
+  {% if not has_services %}<div class="d-flex justify-content-between align-items-center gap-2 py-2"><span><i class="bi bi-tools text-orange me-2"></i>Add the services you offer and your prices</span><a href="{% url 'providers:service_add' %}" class="btn btn-sm btn-orange">Add service</a></div>{% endif %}
+</div></div>
+{% endif %}
+
+{% if sos_requests %}
+<div class="card border-danger mb-4"><div class="card-body">
+  <h2 class="h6 fw-semibold mb-2"><span class="status-badge badge-sos me-1">SOS</span>Open emergency requests</h2>
+  {% include "providers/_booking_list.html" with bookings=sos_requests %}
+</div></div>
+{% endif %}
+
+<div class="card mb-4"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h6 fw-semibold mb-0">New booking requests</h2><a href="{% url 'providers:bookings' %}?status=pending" class="small">View all</a></div>
+  {% include "providers/_booking_list.html" with bookings=new_requests empty="No new requests right now." %}
+</div></div>
+<div class="card"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h6 fw-semibold mb-0">Upcoming and running jobs</h2><a href="{% url 'providers:bookings' %}?status=active" class="small">View all</a></div>
+  {% include "providers/_booking_list.html" with bookings=jobs empty="No jobs scheduled." %}
+</div></div>
+{% endblock %}

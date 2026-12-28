@@ -1,0 +1,37 @@
+{% extends "providers/provider_base.html" %}
+{% load neh_tags %}
+{% block title %}Earnings{% endblock %}
+{% block dash %}
+<h1 class="h3 fw-bold mb-1">Earnings</h1>
+<p class="text-muted mb-4">You keep the full service price. The NEH platform fee is paid separately by the customer.</p>
+<div class="row g-3 mb-4">
+  {% include "providers/_stat.html" with href="#payments" value=earnings.total|taka label="Total earnings" icon="cash-stack" color="teal" %}
+  {% include "providers/_stat.html" with href="#payments" value=earnings.cash|taka label="Received in cash" icon="cash-coin" color="navy" %}
+  {% include "providers/_stat.html" with href="#payments" value=earnings.bkash|taka label="Paid out by NEH" icon="bank" color="navy" %}
+  {% include "providers/_stat.html" with href="#payments" value=earnings.pending|taka label="Pending payouts" icon="wallet2" color="orange" %}
+</div>
+{% if unpaid %}
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h6 fw-semibold mb-2">Completed jobs waiting for payment</h2>
+  {% include "providers/_booking_list.html" with bookings=unpaid %}
+</div></div>
+{% endif %}
+<div class="card" id="payments"><div class="card-body p-2 p-md-3">
+  <h2 class="h6 fw-semibold p-2">Service payments</h2>
+  <div class="table-responsive"><table class="table align-middle mb-0 booking-table">
+    <thead><tr><th>Date</th><th>Job</th><th>Method</th><th>Transaction ID</th><th class="text-end">Amount</th><th>Payout</th></tr></thead>
+    <tbody>
+    {% for p in payments %}
+    <tr>
+      <td class="text-nowrap">{{ p.created_at|date:"d M Y" }}</td>
+      <td><a href="{% url 'providers:booking_detail' p.booking.pk %}">{{ p.booking.service_name }}</a><div class="small text-muted">{{ p.booking.customer.full_name }} · {{ p.booking.reference }}</div></td>
+      <td>{{ p.get_method_display }}</td>
+      <td class="small font-monospace">{{ p.transaction_id }}{% if p.is_simulated %}<div><span class="status-badge status-orange">SIMULATED</span></div>{% endif %}</td>
+      <td class="text-end fw-semibold">{{ p.amount|taka }}</td>
+      <td>{% if p.status == 'failed' %}<span class="status-badge status-danger">Failed</span>{% elif p.method == 'cash' %}<span class="status-badge status-success">Received in cash</span>{% elif p.provider_released %}<span class="status-badge status-success">Released {{ p.released_at|date:"d M" }}</span>{% elif p.status == 'verified' %}<span class="status-badge status-teal">Verified, release pending</span>{% else %}<span class="status-badge status-warning">Admin is checking</span>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="6" class="text-center text-muted py-5">No payments yet. They appear here after a completed job is paid.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}
