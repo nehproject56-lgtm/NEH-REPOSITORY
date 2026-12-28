@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load neh_tags %}
+{% block title %}Book {{ provider.display_name }}{% endblock %}
+{% block leaflet %}{% include "partials/leaflet.html" %}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:1080px">
+  <nav class="small mb-3"><a href="{{ provider.get_absolute_url }}"><i class="bi bi-arrow-left"></i> Back to {{ provider.display_name }}</a></nav>
+  <h1 class="h3 fw-bold mb-4">Book a service</h1>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <form method="post" novalidate class="card"><div class="card-body p-4">
+        {% csrf_token %}
+        {% include "partials/form_errors.html" %}
+        <div class="mb-3"><label class="form-label">Selected provider</label><input class="form-control" value="{{ provider.display_name }}{% if provider.is_verified %} (Verified){% endif %}" disabled></div>
+        {% include "partials/form_field.html" with field=form.service %}
+        {% include "partials/form_field.html" with field=form.service_location %}
+        {{ form.latitude }}{{ form.longitude }}
+        <label class="form-label d-flex justify-content-between">Pin the location (optional) <a href="#" class="small" data-use-location data-geo-target="booking-map"><i class="bi bi-crosshair me-1"></i>Use my location</a></label>
+        <div id="booking-map" class="map map-sm mb-3"></div>
+        <div class="row g-3">
+          <div class="col-sm-6">{% include "partials/form_field.html" with field=form.preferred_date %}</div>
+          <div class="col-sm-6">{% include "partials/form_field.html" with field=form.preferred_time %}</div>
+        </div>
+        {% include "partials/form_field.html" with field=form.problem_description %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.offered_price.id_for_label }}">{{ form.offered_price.label }} <span class="text-danger">*</span></label>
+          <div class="input-group"><span class="input-group-text">৳</span>{{ form.offered_price }}</div>
+          <div class="form-text">The provider can accept your price or propose a different one. You will see it in your dashboard.</div>
+          {% for e in form.offered_price.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        {% include "partials/form_field.html" with field=form.additional_instructions %}
+        <button class="btn btn-teal btn-lg w-100"><i class="bi bi-send me-1"></i>Send booking request</button>
+        <p class="small text-muted text-center mt-2 mb-0">You won't pay anything now. The platform fee is paid only after you and the provider agree on a price.</p>
+      </div></form>
+    </div>
+    <div class="col-lg-4">
+      <div class="card provider-card mb-3"><div class="card-body">
+        <div class="d-flex gap-3 align-items-center">{% include "partials/avatar.html" with p=provider %}
+          <div><div class="name">{{ provider.display_name }}{% if provider.is_verified %} <i class="bi bi-patch-check-fill verified"></i>{% endif %}</div><div class="small text-muted">{{ provider.location }}</div>{% stars provider.avg_rating provider.review_count %}</div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h2 class="h6 fw-semibold"><i class="bi bi-info-circle text-teal me-1"></i>What happens next?</h2>
+        <ol class="small text-muted ps-3 mb-0 d-grid gap-1">
+          <li>Provider accepts, rejects or proposes a new price.</li>
+          <li>You accept the final price.</li>
+          <li>Pay the small NEH platform fee ({% if platform.fee_type == 'percent' %}{{ platform.fee_value|floatformat:0 }}%, min {{ platform.minimum_fee|taka }}{% else %}{{ platform.fee_value|taka }}{% endif %}) by bKash.</li>
+          <li>Provider comes and does the job.</li>
+          <li>Pay the provider by cash or bKash through NEH.</li>
+        </ol>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>NEH_initPicker(document.getElementById("booking-map"), document.getElementById("{{ form.latitude.id_for_label }}"), document.getElementById("{{ form.longitude.id_for_label }}"));</script>{% endblock %}

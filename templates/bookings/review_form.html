@@ -1,0 +1,20 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Review {{ booking.provider.display_name }}{% endblock %}
+{% block dash %}
+<nav class="small mb-2"><a href="{{ booking.get_absolute_url }}"><i class="bi bi-arrow-left"></i> Booking {{ booking.reference }}</a></nav>
+<div class="card" style="max-width:640px"><div class="card-body p-4">
+  <h1 class="h4 fw-bold mb-1">{% if review %}Edit your review{% else %}Rate {{ booking.provider.display_name }}{% endif %}</h1>
+  <p class="text-muted">{{ booking.service_name }} · completed {{ booking.completed_at|date:"d M Y" }}</p>
+  <form method="post" novalidate>{% csrf_token %}
+    <label class="form-label d-block">Your rating <span class="text-danger">*</span></label>
+    <div class="star-input mb-1">
+      {% for value, label in form.fields.rating.choices reversed %}{% if value %}
+      <input type="radio" name="rating" id="star{{ value }}" value="{{ value }}" {% if form.rating.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %}><label for="star{{ value }}" title="{{ label }}"><i class="bi bi-star-fill"></i></label>
+      {% endif %}{% endfor %}
+    </div>
+    {% for e in form.rating.errors %}<div class="invalid-feedback d-block mb-2">{{ e }}</div>{% endfor %}
+    {% include "partials/form_field.html" with field=form.comment %}
+    <button class="btn btn-teal">{% if review %}Update review{% else %}Submit review{% endif %}</button>
+  </form>
+</div></div>
+{% endblock %}

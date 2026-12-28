@@ -1,0 +1,33 @@
+{% extends "dashboard_base.html" %}
+{% load neh_tags %}
+{% block title %}Payment History{% endblock %}
+{% block dash %}
+<h1 class="h3 fw-bold mb-3">Payment History</h1>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6"><div class="card stat-card"><div class="card-body d-flex gap-3 align-items-center"><span class="icon bg-teal-subtle text-teal"><i class="bi bi-building"></i></span><div><div class="value">{{ totals.fees|default:0|taka }}</div><div class="small text-muted">Platform fees paid</div></div></div></div></div>
+  <div class="col-sm-6"><div class="card stat-card"><div class="card-body d-flex gap-3 align-items-center"><span class="icon bg-navy-subtle text-navy"><i class="bi bi-person-gear"></i></span><div><div class="value">{{ totals.services|default:0|taka }}</div><div class="small text-muted">Paid to providers (confirmed)</div></div></div></div></div>
+</div>
+<ul class="nav nav-pills mb-3 small gap-1">
+  <li class="nav-item"><a class="nav-link {% if not ptype %}active{% endif %}" href="?">All</a></li>
+  <li class="nav-item"><a class="nav-link {% if ptype == 'platform_fee' %}active{% endif %}" href="?type=platform_fee">Platform fees</a></li>
+  <li class="nav-item"><a class="nav-link {% if ptype == 'service' %}active{% endif %}" href="?type=service">Service payments</a></li>
+</ul>
+<div class="card"><div class="card-body p-2 p-md-3"><div class="table-responsive">
+<table class="table align-middle mb-0">
+  <thead><tr><th>Date</th><th>Type</th><th>Booking</th><th>Method</th><th>Transaction ID</th><th class="text-end">Amount</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for p in payments %}
+  <tr>
+    <td class="small">{{ p.created_at|date:"d M Y" }}<div class="text-muted">{{ p.created_at|time:"g:i A" }}</div></td>
+    <td>{{ p.get_payment_type_display }}</td>
+    <td class="small"><a href="{{ p.booking.get_absolute_url }}">{{ p.booking.reference }}</a><div class="text-muted">{{ p.booking.provider.display_name }}</div></td>
+    <td>{{ p.get_method_display }}</td>
+    <td class="small font-monospace">{{ p.transaction_id }}{% if p.is_simulated %}<div><span class="status-badge status-orange">SIMULATED</span></div>{% endif %}</td>
+    <td class="text-end fw-semibold">{{ p.amount|taka }}</td>
+    <td><span class="status-badge status-{{ p.status_color }}">{{ p.get_status_display }}</span></td>
+    <td><a href="{% url 'bookings:receipt' p.pk %}" class="btn btn-sm btn-white"><i class="bi bi-receipt"></i> Receipt</a></td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-receipt fs-2 d-block mb-2"></i>No payments yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div></div>
+{% endblock %}

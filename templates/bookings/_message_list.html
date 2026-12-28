@@ -1,0 +1,6 @@
+{% for m in thread %}
+<div class="bubble {% if m.sender_id == viewer.id %}me{% else %}them{% endif %}">{{ m.body|linebreaksbr }}<div class="time">{{ m.created_at|date:"d M, g:i A" }}{% if m.booking %} · {{ m.booking.reference }}{% endif %}</div></div>
+{% empty %}
+<div class="text-center text-muted small py-5">No messages yet. Say hello and describe what you need.</div>
+{% endfor %}
+<span id="bottom"></span>

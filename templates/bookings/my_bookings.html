@@ -1,0 +1,13 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block dash %}
+<h1 class="h3 fw-bold mb-3">My Bookings</h1>
+<ul class="nav nav-pills mb-3 small gap-1">
+  <li class="nav-item"><a class="nav-link {% if status == 'all' %}active{% endif %}" href="?">All</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'pending' %}active{% endif %}" href="?status=pending">Pending</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'active' %}active{% endif %}" href="?status=active">Active</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'completed' %}active{% endif %}" href="?status=completed">Completed</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'closed' %}active{% endif %}" href="?status=closed">Cancelled / Rejected</a></li>
+</ul>
+<div class="card"><div class="card-body p-2 p-md-3">{% include "bookings/_booking_row_table.html" %}</div></div>
+{% endblock %}

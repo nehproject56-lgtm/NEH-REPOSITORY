@@ -1,0 +1,34 @@
+{% extends "dashboard_base.html" %}
+{% load neh_tags %}
+{% block title %}Pay platform fee{% endblock %}
+{% block dash %}
+<nav class="small mb-2"><a href="{{ booking.get_absolute_url }}"><i class="bi bi-arrow-left"></i> Booking {{ booking.reference }}</a></nav>
+<h1 class="h3 fw-bold mb-1">Step 1 · Pay the platform fee</h1>
+<p class="text-muted mb-4">The platform fee confirms your booking. The provider's price is paid separately after the service.</p>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body p-4">
+      <h2 class="h6 fw-semibold mb-3">Summary</h2>
+      <div class="small text-muted mb-1">{{ booking.service_name }} with {{ booking.provider.display_name }}</div>
+      <div class="price-box mt-3">
+        <div class="d-flex justify-content-between"><span>Agreed service price</span><strong>{{ booking.agreed_price|taka }}</strong></div>
+        <div class="d-flex justify-content-between"><span>NEH platform fee</span><strong>{{ booking.platform_fee|taka }}</strong></div>
+        <div class="d-flex justify-content-between total fs-5"><span>Pay now</span><strong class="text-teal">{{ booking.platform_fee|taka }}</strong></div>
+        <div class="d-flex justify-content-between small text-muted"><span>Provider's earnings (pay after service)</span><span>{{ booking.agreed_price|taka }}</span></div>
+      </div>
+      <p class="small text-muted mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>The fee keeps NEH running: provider verification, support and secure records.</p>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    {% if bkash_enabled %}
+    <form method="post" class="card bkash-card"><div class="card-body p-4">{% csrf_token %}
+      <p>You will be redirected to the <strong>bKash sandbox</strong> to pay {{ booking.platform_fee|taka }}.</p>
+      <button class="btn w-100 text-white" style="background:#D12053">Pay with bKash</button>
+    </div></form>
+    {% else %}
+    {% include "bookings/_sim_banner.html" %}
+    <form method="post" novalidate>{% csrf_token %}{% include "bookings/_bkash_form.html" with kind="fee" amount=booking.platform_fee|taka %}</form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

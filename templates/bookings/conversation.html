@@ -1,0 +1,20 @@
+{% extends "dashboard_base.html" %}
+{% load neh_tags %}
+{% block title %}Chat with {{ provider.display_name }}{% endblock %}
+{% block dash %}
+<nav class="small mb-2"><a href="{% url 'bookings:inbox' %}"><i class="bi bi-arrow-left"></i> Messages</a></nav>
+<div class="card"><div class="card-body p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 provider-card">
+    <div class="d-flex gap-3 align-items-center">{% include "partials/avatar.html" with p=provider %}
+      <div><div class="name">{{ provider.display_name }}{% if provider.is_verified %} <i class="bi bi-patch-check-fill verified"></i>{% endif %}</div><div class="small">{% include "partials/availability.html" with p=provider %}</div></div></div>
+    <div class="d-flex gap-2">
+      {% if provider.phone %}<a href="tel:{{ provider.phone }}" class="btn btn-sm btn-white"><i class="bi bi-telephone me-1"></i>Call</a>{% endif %}
+      <a href="{% url 'bookings:booking_create' provider.pk %}" class="btn btn-sm btn-teal">Book Now</a>
+    </div>
+  </div>
+  <div id="chat-box" class="chat-box" data-refresh-url="{% url 'bookings:conversation' provider.pk %}?partial=1">{% include "bookings/_message_list.html" %}</div>
+  <form method="post" class="d-flex gap-2 mt-3" novalidate>{% csrf_token %}{{ form.body }}<button class="btn btn-teal px-4 text-nowrap"><i class="bi bi-send me-1"></i>Send</button></form>
+  {% for e in form.body.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  <div class="form-text">New replies appear automatically. Please don't share bank PINs or passwords in chat.</div>
+</div></div>
+{% endblock %}

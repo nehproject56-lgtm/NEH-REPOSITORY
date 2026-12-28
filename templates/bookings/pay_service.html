@@ -1,0 +1,36 @@
+{% extends "dashboard_base.html" %}
+{% load neh_tags %}
+{% block title %}Pay the provider{% endblock %}
+{% block dash %}
+<nav class="small mb-2"><a href="{{ booking.get_absolute_url }}"><i class="bi bi-arrow-left"></i> Booking {{ booking.reference }}</a></nav>
+<h1 class="h3 fw-bold mb-1">Step 3 · Pay the service provider</h1>
+<p class="text-muted mb-4">Service completed. Pay <strong>{{ booking.agreed_price|taka }}</strong> to {{ booking.provider.display_name }}. This is separate from the platform fee you already paid.</p>
+<form method="get" class="row g-3 mb-4">
+  <div class="col-md-6">
+    <input type="radio" class="btn-check" name="method" id="m-cash" value="cash" {% if method == 'cash' %}checked{% endif %} onchange="this.form.submit()">
+    <label class="method-option d-block p-4 h-100" for="m-cash"><i class="bi bi-cash-stack fs-2 text-teal"></i><div class="fw-semibold mt-2 text-navy">Option A · Cash on Delivery</div><div class="small text-muted">You paid / will pay the provider in cash directly.</div></label>
+  </div>
+  <div class="col-md-6">
+    <input type="radio" class="btn-check" name="method" id="m-bkash" value="bkash" {% if method == 'bkash' %}checked{% endif %} onchange="this.form.submit()">
+    <label class="method-option d-block p-4 h-100" for="m-bkash"><i class="bi bi-phone fs-2" style="color:#D12053"></i><div class="fw-semibold mt-2 text-navy">Option B · bKash through NEH</div><div class="small text-muted">Pay NEH by bKash. Admin verifies it and releases it to the provider.</div></label>
+  </div>
+</form>
+{% if method == 'cash' %}
+<div class="card"><div class="card-body p-4">
+  <h2 class="h6 fw-semibold">Confirm cash payment</h2>
+  <p class="text-muted small">Only confirm after you have handed {{ booking.agreed_price|taka }} in cash to {{ booking.provider.display_name }}. The provider can also confirm it from their side.</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="method" value="cash"><button class="btn btn-teal"><i class="bi bi-check2-circle me-1"></i>I paid {{ booking.agreed_price|taka }} in cash</button></form>
+</div></div>
+{% elif method == 'bkash' %}
+<div class="row"><div class="col-md-7">
+  {% if bkash_enabled %}
+  <form method="post" class="card"><div class="card-body p-4">{% csrf_token %}<input type="hidden" name="method" value="bkash"><p>You will be redirected to the bKash sandbox.</p><button class="btn w-100 text-white" style="background:#D12053">Pay {{ booking.agreed_price|taka }} with bKash</button></div></form>
+  {% else %}
+  {% include "bookings/_sim_banner.html" %}
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="method" value="bkash">{% include "bookings/_bkash_form.html" with kind="service" amount=booking.agreed_price|taka %}</form>
+  {% endif %}
+</div></div>
+{% else %}
+<p class="text-muted"><i class="bi bi-hand-index me-1"></i>Choose a payment option above.</p>
+{% endif %}
+{% endblock %}

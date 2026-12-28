@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}SOS Booking{% endblock %}
+{% block leaflet %}{% include "partials/leaflet.html" %}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:760px">
+  <div class="card border-danger-subtle"><div class="card-body p-4 p-md-5">
+    <div class="d-flex align-items-center gap-3 mb-3"><span class="stat-card"><span class="icon text-white" style="background:#D92D20"><i class="bi bi-lightning-charge-fill"></i></span></span><div><h1 class="h3 fw-bold mb-0">SOS emergency request</h1><div class="text-muted small">Minimal details · high priority</div></div></div>
+    <div class="alert alert-danger small"><i class="bi bi-exclamation-octagon me-1"></i>If someone's life is in danger, call <a href="tel:999" class="alert-link">999</a> (National Emergency) right now. NEH SOS connects you with nearby marketplace providers and is not a replacement for official emergency services.</div>
+    {% if provider %}<div class="alert alert-light border small">Request will go directly to <strong>{{ provider.display_name }}</strong>.</div>{% endif %}
+    <form method="post" novalidate>{% csrf_token %}
+      {% if provider %}<input type="hidden" name="provider" value="{{ provider.pk }}">{% endif %}
+      {% include "partials/form_field.html" with field=form.category %}
+      {% include "partials/form_field.html" with field=form.service_location %}
+      {{ form.latitude }}{{ form.longitude }}
+      <div class="d-flex justify-content-between"><span class="form-label">Pin on map (optional)</span><a href="#" class="small" data-use-location data-geo-target="sos-map"><i class="bi bi-crosshair me-1"></i>Use my location</a></div>
+      <div id="sos-map" class="map map-sm mb-3"></div>
+      {% include "partials/form_field.html" with field=form.contact_phone %}
+      {% include "partials/form_field.html" with field=form.problem_description %}
+      <button class="btn btn-sos btn-lg w-100 py-3"><i class="bi bi-broadcast me-1"></i>Send SOS request</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script>NEH_initPicker(document.getElementById("sos-map"), document.getElementById("{{ form.latitude.id_for_label }}"), document.getElementById("{{ form.longitude.id_for_label }}"));</script>{% endblock %}
