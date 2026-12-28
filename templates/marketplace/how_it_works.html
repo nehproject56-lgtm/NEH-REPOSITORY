@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}How It Works{% endblock %}
+{% block content %}
+<div class="bg-white border-bottom"><div class="container py-5 text-center">
+  <div class="section-eyebrow">Simple &amp; transparent</div>
+  <h1 class="fw-bold">How NEH works</h1>
+  <p class="text-muted mx-auto" style="max-width:640px">From finding a provider to paying and reviewing, every step happens in one place.</p>
+</div></div>
+<div class="container py-5">
+  {% include "marketplace/_how_steps.html" %}
+  <div class="row g-4 mt-4">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body p-4">
+      <h2 class="h5 fw-semibold"><i class="bi bi-cash-coin text-teal me-2"></i>How payment works</h2>
+      <p class="text-muted">The <strong>platform fee</strong> is kept separate from the provider's price.</p>
+      <div class="price-box">
+        <div class="d-flex justify-content-between"><span>Agreed service price</span><strong>৳1,000</strong></div>
+        <div class="d-flex justify-content-between"><span>NEH platform fee ({% if platform.fee_type == 'percent' %}{{ platform.fee_value|floatformat:0 }}%{% else %}fixed{% endif %})</span><strong>৳50</strong></div>
+        <div class="d-flex justify-content-between total"><span>You pay NEH before the service</span><strong class="text-teal">৳50</strong></div>
+        <div class="d-flex justify-content-between"><span>Provider earns (paid after service)</span><strong>৳1,000</strong></div>
+      </div>
+      <p class="small text-muted mt-3 mb-0">After the job is done, pay the provider in cash (COD) or through NEH with bKash.</p>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body p-4">
+      <h2 class="h5 fw-semibold"><i class="bi bi-shield-check text-teal me-2"></i>Why you can trust NEH</h2>
+      <ul class="list-unstyled d-grid gap-3 mb-0">
+        <li><i class="bi bi-patch-check-fill text-teal me-2"></i>Every provider is approved by an NEH admin before appearing on the site.</li>
+        <li><i class="bi bi-person-vcard text-teal me-2"></i>The <strong>Verified</strong> badge means NID / license documents were checked.</li>
+        <li><i class="bi bi-chat-left-text text-teal me-2"></i>Price negotiation history is saved on every booking.</li>
+        <li><i class="bi bi-star-fill text-teal me-2"></i>Only customers with completed bookings can leave reviews.</li>
+      </ul>
+    </div></div></div>
+  </div>
+  <div class="text-center mt-5"><a href="{% url 'marketplace:services' %}" class="btn btn-teal btn-lg">Find a service</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 auth-wrap d-flex align-items-center">
+  <div class="row g-4 w-100 justify-content-center align-items-stretch">
+    <div class="col-lg-5 d-none d-lg-block">
+      <div class="auth-side h-100 p-5 d-flex flex-column">
+        <span class="brand-mark bg-teal mb-4"><i class="bi bi-house-heart-fill"></i></span>
+        <h2 class="fw-bold mb-3">{% block side_title %}Trusted help, right around the corner.{% endblock %}</h2>
+        <p class="mb-4">NEH connects you with verified electricians, plumbers, technicians, nurses and emergency services in your neighborhood.</p>
+        <ul class="list-unstyled d-grid gap-3 mt-auto mb-0">
+          <li><i class="bi bi-patch-check-fill text-teal me-2"></i>Verified providers with NID / license checks</li>
+          <li><i class="bi bi-arrow-left-right text-teal me-2"></i>Agree on the price before you book</li>
+          <li><i class="bi bi-lightning-charge-fill text-teal me-2"></i>One-tap SOS for emergencies</li>
+          <li><i class="bi bi-star-fill text-teal me-2"></i>Real reviews from your neighbors</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-8 col-lg-5">
+      <div class="card h-100"><div class="card-body p-4 p-md-5">{% block form %}{% endblock %}</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

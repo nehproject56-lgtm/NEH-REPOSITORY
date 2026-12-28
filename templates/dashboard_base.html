@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <div class="dash-sidebar">
+        <div class="d-flex align-items-center gap-2 px-2 pt-2 pb-3 border-bottom mb-2">
+          {% if user.profile_picture %}<img src="{{ user.profile_picture.url }}" class="rounded-circle" width="44" height="44" style="object-fit:cover" alt="">{% else %}<span class="avatar-initials rounded-circle" style="width:44px;height:44px">{{ user.full_name|slice:":1"|upper }}</span>{% endif %}
+          <div class="min-w-0"><div class="fw-semibold text-truncate">{{ user.full_name }}</div><div class="small text-muted text-truncate">{{ user.email }}</div></div>
+        </div>
+        <nav class="nav flex-column gap-1">
+          <a class="nav-link {% if section == 'overview' %}active{% endif %}" href="{% url 'bookings:dashboard' %}"><i class="bi bi-grid"></i>Overview</a>
+          <a class="nav-link {% if section == 'bookings' %}active{% endif %}" href="{% url 'bookings:my_bookings' %}"><i class="bi bi-calendar-check"></i>My Bookings</a>
+          <a class="nav-link {% if section == 'messages' %}active{% endif %}" href="{% url 'bookings:inbox' %}"><i class="bi bi-chat-dots"></i>Messages{% if unread_messages %}<span class="badge rounded-pill bg-danger ms-auto">{{ unread_messages }}</span>{% endif %}</a>
+          <a class="nav-link {% if section == 'payments' %}active{% endif %}" href="{% url 'bookings:payment_history' %}"><i class="bi bi-receipt"></i>Payment History</a>
+          <a class="nav-link {% if section == 'reviews' %}active{% endif %}" href="{% url 'bookings:reviews' %}"><i class="bi bi-star"></i>Reviews</a>
+          <a class="nav-link {% if section == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}"><i class="bi bi-person"></i>My Profile</a>
+        </nav>
+        <div class="border-top mt-2 pt-3 px-1 d-grid gap-2">
+          <a href="{% url 'marketplace:services' %}" class="btn btn-teal btn-sm"><i class="bi bi-search me-1"></i>Find a service</a>
+          <a href="{% url 'bookings:sos_create' %}" class="btn btn-sos btn-sm"><i class="bi bi-lightning-charge-fill me-1"></i>SOS</a>
+        </div>
+      </div>
+    </aside>
+    <section class="col-lg-9">
+      {% if not user.email_verified %}
+      <div class="alert alert-warning d-flex align-items-center justify-content-between py-2"><span><i class="bi bi-envelope-exclamation me-2"></i>Your email is not verified yet.</span><a href="{% url 'accounts:verify_email' %}" class="btn btn-sm btn-orange">Verify now</a></div>
+      {% endif %}
+      {% block dash %}{% endblock %}
+    </section>
+  </div>
+</div>
+{% endblock %}

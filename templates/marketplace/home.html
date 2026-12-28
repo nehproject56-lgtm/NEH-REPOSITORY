@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load neh_tags %}
+{% block title %}Find Trusted Help in Your Neighborhood{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="hero-badge"><i class="bi bi-shield-check me-1"></i>Verified providers near you</span>
+        <h1 class="mt-3 mb-3">Find Trusted Help in Your Neighborhood.</h1>
+        <p class="lead mb-4">NEH connects you with verified electricians, plumbers, technicians, nurses and emergency services nearby. Compare prices, agree on a fair rate and book in minutes.</p>
+        <form action="{% url 'marketplace:services' %}" method="get" class="hero-search d-flex flex-column flex-md-row gap-2">
+          <div class="d-flex align-items-center flex-grow-1 ps-2"><i class="bi bi-search text-muted"></i><input type="text" name="q" class="form-control form-control-lg" placeholder="What service do you need?" aria-label="What service do you need?"></div>
+          <div class="divider d-none d-md-block"></div>
+          <div class="d-flex align-items-center ps-2" style="min-width:180px;max-width:230px"><i class="bi bi-geo-alt text-muted"></i><input type="text" name="location" class="form-control form-control-lg" placeholder="Area (e.g. Mirpur)" aria-label="Neighborhood"></div>
+          <button class="btn btn-teal btn-lg px-4 text-nowrap">Find Services</button>
+        </form>
+        <div class="d-flex flex-wrap align-items-center gap-4 mt-4">
+          <div class="hero-stat"><strong>{{ provider_count }}+</strong>approved providers</div>
+          <div class="hero-stat"><strong>{{ categories|length }}</strong>service categories</div>
+          <div class="hero-stat"><strong>24/7</strong>SOS requests</div>
+          <a href="{% url 'marketplace:become_provider' %}" class="ms-md-auto text-white text-decoration-underline small">Become a Provider <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-card">
+          <div class="small text-white-50 mb-2">Live on NEH right now</div>
+          {% for p in featured|slice:":3" %}
+          <div class="item d-flex align-items-center gap-3 mb-2 provider-card">
+            {% include "partials/avatar.html" with p=p cls="" %}
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-semibold text-navy text-truncate">{{ p.display_name }} {% if p.is_verified %}<i class="bi bi-patch-check-fill verified"></i>{% endif %}</div>
+              <div class="small text-muted">{{ p.primary_category }} · {{ p.location }}</div>
+            </div>
+            {% include "partials/availability.html" with p=p %}
+          </div>
+          {% endfor %}
+          <a href="{% url 'bookings:sos_create' %}" class="btn btn-sos w-100 mt-2"><i class="bi bi-lightning-charge-fill me-1"></i>Emergency? Send an SOS</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><div class="section-eyebrow">Categories</div><h2 class="section-title mb-0">Popular Service Categories</h2></div>
+      <a href="{% url 'marketplace:services' %}" class="d-none d-sm-inline">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5">
+      {% for c in categories %}
+      <div class="col"><a href="{{ c.get_absolute_url }}" class="card card-hover category-card {% if c.is_emergency %}emergency{% endif %}"><span class="icon"><i class="bi bi-{{ c.icon }}"></i></span><div class="name">{{ c.name }}</div><div class="small text-muted">{{ c.providers.count }} provider{{ c.providers.count|pluralize }}</div></a></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section bg-white border-top border-bottom">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><div class="section-eyebrow">Top rated</div><h2 class="section-title mb-0">Featured Providers</h2></div>
+      <a href="{% url 'marketplace:services' %}" class="d-none d-sm-inline">Browse all providers <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-4">
+      {% for p in featured %}<div class="col">{% include "partials/provider_card.html" with p=p button_label="View Profile" %}</div>{% empty %}<p class="text-muted">No featured providers yet.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="text-center mb-4"><div class="section-eyebrow">Simple process</div><h2 class="section-title">How It Works</h2></div>
+    {% include "marketplace/_how_steps.html" %}
+  </div>
+</section>
+
+<section class="pb-5" id="emergency">
+  <div class="container">
+    <div class="emergency-band p-4 p-md-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          <div class="section-eyebrow text-danger">Emergency Help</div>
+          <h2 class="section-title">Need help right now?</h2>
+          <p class="text-muted">Send an SOS request with just your location and phone number. SOS bookings get high priority and are shown to nearby emergency providers first.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'bookings:sos_create' %}" class="btn btn-sos btn-lg px-4"><i class="bi bi-lightning-charge-fill me-1"></i>SOS Booking</a>
+            <a href="{% url 'marketplace:emergency' %}" class="btn btn-white btn-lg">Emergency services</a>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="row g-2 row-cols-3 mb-3">
+            {% for c in emergency_categories %}
+            <div class="col"><a href="{% url 'marketplace:emergency' %}#cat-{{ c.slug }}" class="card card-hover category-card emergency py-3"><span class="icon mb-1" style="width:42px;height:42px;font-size:1.2rem"><i class="bi bi-{{ c.icon }}"></i></span><div class="name small">{{ c.name }}</div></a></div>
+            {% endfor %}
+          </div>
+          <div class="row g-2 row-cols-2 row-cols-md-4">
+            {% for e in contacts %}
+            <div class="col"><a href="tel:{{ e.phone }}" class="card official-contact p-2 text-decoration-none h-100"><div class="small text-muted text-truncate">{{ e.name }}</div><div class="fw-bold text-navy"><i class="bi bi-telephone-fill me-1 small"></i>{{ e.phone }}</div></a></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

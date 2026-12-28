@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Become a Provider{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:820px">
+  <div class="card"><div class="card-body p-5 text-center">
+    <span class="stat-card"><span class="icon bg-teal-subtle text-teal mb-3"><i class="bi bi-tools"></i></span></span>
+    <h1 class="h2 fw-bold">Become an NEH Provider</h1>
+    <p class="text-muted">Electricians, plumbers, technicians, nurses and other professionals can earn by helping neighbors. Providers register, upload NID / license documents and are approved by the NEH admin team.</p>
+    <div class="row g-3 text-start my-4">
+      <div class="col-md-3"><div class="step-num mb-2">1</div><div class="fw-semibold">Register</div><div class="small text-muted">Tell us your trade, area and experience.</div></div>
+      <div class="col-md-3"><div class="step-num mb-2">2</div><div class="fw-semibold">Get verified</div><div class="small text-muted">Upload your NID and any license.</div></div>
+      <div class="col-md-3"><div class="step-num mb-2">3</div><div class="fw-semibold">List services</div><div class="small text-muted">Set your own prices, fixed or negotiable.</div></div>
+      <div class="col-md-3"><div class="step-num mb-2">4</div><div class="fw-semibold">Earn</div><div class="small text-muted">Take bookings and keep your full service price.</div></div>
+    </div>
+    {% if user.is_provider %}<a href="{% url 'providers:dashboard' %}" class="btn btn-teal btn-lg">Go to my dashboard</a>
+    {% else %}<a href="{% url 'providers:register' %}" class="btn btn-teal btn-lg"><i class="bi bi-person-plus me-1"></i>Register as a provider</a>
+    <p class="small text-muted mt-3 mb-0">Already registered? <a href="{% url 'accounts:login' %}">Login</a></p>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% load neh_tags %}{% if p.photo %}<img src="{{ p.photo.url }}" alt="{{ p.display_name }}" class="photo {{ cls }}">{% else %}<span class="photo avatar-initials {{ cls }}" style="font-size:1.2rem">{{ p.display_name|initials }}</span>{% endif %}

@@ -1,0 +1,23 @@
+{% extends "accounts/_auth_layout.html" %}
+{% block title %}Verify email{% endblock %}
+{% block form %}
+<div class="text-center mb-4">
+  <span class="stat-card"><span class="icon bg-teal-subtle text-teal mb-3"><i class="bi bi-envelope-check"></i></span></span>
+  <h1 class="h3 fw-bold mb-1">Verify your email</h1>
+  <p class="text-muted">We sent a 6-digit code to <strong>{{ user.email }}</strong>.</p>
+</div>
+{% if demo_email %}
+<div class="sim-banner p-3 small mb-3"><i class="bi bi-info-circle me-1"></i><strong>Demo mode:</strong> no email server is configured, so the code is printed in the terminal where <code>runserver</code> is running.</div>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/form_field.html" with field=form.code %}
+  <button class="btn btn-primary w-100 py-2">Verify</button>
+</form>
+<form method="post" action="{% url 'accounts:resend_otp' %}" class="text-center mt-3">
+  {% csrf_token %}<button class="btn btn-link btn-sm">Resend code</button>
+</form>
+{% if not otp_required %}
+<p class="text-center small mb-0"><a href="{{ user.dashboard_url }}" class="text-muted">Skip for now and go to dashboard</a></p>
+{% endif %}
+{% endblock %}
