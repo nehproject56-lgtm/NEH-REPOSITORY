@@ -1,0 +1,13 @@
+{% extends "providers/provider_base.html" %}
+{% block title %}Replace document{% endblock %}
+{% block dash %}
+<nav class="small mb-2"><a href="{% url 'providers:documents' %}"><i class="bi bi-arrow-left"></i> Documents</a></nav>
+<h1 class="h3 fw-bold mb-1">Replace {{ old.get_document_type_display }}</h1>
+<p class="text-muted mb-4">Your current document stays valid until the admin approves the new one.</p>
+<form method="post" enctype="multipart/form-data" novalidate class="card" style="max-width:520px"><div class="card-body p-4">
+  {% csrf_token %}
+  {% include "partials/form_field.html" with field=form.title %}
+  {% include "partials/form_field.html" with field=form.file %}
+  <button class="btn btn-teal">Upload new version</button>
+</div></form>
+{% endblock %}

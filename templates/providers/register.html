@@ -1,0 +1,27 @@
+{% extends "accounts/_auth_layout.html" %}
+{% block title %}Become a provider{% endblock %}
+{% block side_title %}Earn by helping your neighbors.{% endblock %}
+{% block form %}
+<h1 class="h3 fw-bold mb-1">Register as a provider</h1>
+<p class="text-muted mb-4">The NEH admin checks every provider before customers can see them.</p>
+{% include "partials/form_errors.html" %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/form_field.html" with field=form.full_name %}
+  <div class="row g-3">
+    <div class="col-sm-6">{% include "partials/form_field.html" with field=form.email %}</div>
+    <div class="col-sm-6">{% include "partials/form_field.html" with field=form.phone %}</div>
+  </div>
+  <div class="row g-3">
+    <div class="col-sm-6">{% include "partials/form_field.html" with field=form.password1 %}</div>
+    <div class="col-sm-6">{% include "partials/form_field.html" with field=form.password2 %}</div>
+  </div>
+  {% include "partials/form_field.html" with field=form.address %}
+  {% include "partials/form_field.html" with field=form.location %}
+  {% include "partials/form_field.html" with field=form.category %}
+  {% include "partials/form_field.html" with field=form.skills %}
+  <button class="btn btn-teal w-100 py-2 mt-2">Create provider account</button>
+</form>
+<p class="text-center text-muted small mt-4 mb-0">Already have an account? <a href="{% url 'accounts:login' %}" class="fw-semibold">Login</a></p>
+<p class="text-center small mt-2 mb-0"><a href="{% url 'accounts:register' %}" class="text-muted">Looking for help instead? Register as a customer</a></p>
+{% endblock %}

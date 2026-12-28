@@ -1,0 +1,109 @@
+{% extends "providers/provider_base.html" %}
+{% load neh_tags %}
+{% block title %}Booking {{ booking.reference }}{% endblock %}
+{% block leaflet %}{% if map_points %}{% include "partials/leaflet.html" %}{% endif %}{% endblock %}
+{% block dash %}
+<nav class="small mb-2"><a href="{% url 'providers:bookings' %}"><i class="bi bi-arrow-left"></i> Bookings &amp; Jobs</a></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{% if booking.is_sos %}<span class="status-badge badge-sos me-2 align-middle">SOS · HIGH PRIORITY</span>{% endif %}{{ booking.service_name }}</h1>
+    <div class="text-muted small">Booking {{ booking.reference }} · requested {{ booking.created_at|date:"d M Y, g:i A" }}</div>
+  </div>
+  <div class="d-flex gap-2">{% include "partials/status_badge.html" with b=booking %}{% include "partials/payment_badge.html" with b=booking %}</div>
+</div>
+
+{% if booking.status != 'cancelled' and booking.status != 'rejected' %}
+<div class="card mb-4"><div class="card-body py-4"><div class="tracker">
+  {% for s in booking.track_steps %}
+  <div class="step {% if s.done %}done{% elif s.current %}current{% endif %}"><span class="dot">{% if s.done %}<i class="bi bi-check-lg"></i>{% else %}{{ forloop.counter }}{% endif %}</span><div class="label">{{ s.label }}</div></div>
+  {% endfor %}
+</div></div></div>
+{% endif %}
+
+{# ---------------- WHAT THE PROVIDER CAN DO NOW ---------------- #}
+<div class="card mb-4"><div class="card-body p-4">
+{% if booking.status == 'requested' and not provider.is_verified %}
+  <p class="mb-0 text-muted">Your account must be verified before you can answer booking requests.</p>
+{% elif booking.status == 'requested' %}
+  <h2 class="h5 fw-semibold mb-1">{% if booking.current_price is not None %}The customer offers {{ booking.current_price|taka }}{% else %}The customer is waiting for your price{% endif %}</h2>
+  {% if booking.service %}<p class="small text-muted">Your listed price is {{ booking.service.price|taka }} {{ booking.service.price_unit }} ({{ booking.service.price_type|lower }}).</p>{% endif %}
+  <div class="row g-3 mt-1">
+    {% if booking.current_price is not None %}<div class="col-md-4"><form method="post" action="{% url 'providers:booking_action' booking.pk 'accept' %}">{% csrf_token %}<button class="btn btn-teal w-100 py-2"><i class="bi bi-check-lg me-1"></i>Accept {{ booking.current_price|taka }}</button></form></div>{% endif %}
+    <div class="col-md-8">
+      <form method="post" action="{% url 'providers:booking_action' booking.pk 'propose' %}" class="d-flex flex-wrap flex-sm-nowrap gap-2">{% csrf_token %}
+        <div class="input-group" style="max-width:170px"><span class="input-group-text">৳</span><input type="number" name="amount" min="0" step="1" class="form-control" placeholder="Your price" aria-label="Your price" required></div>
+        <input name="note" class="form-control" maxlength="255" placeholder="Note, e.g. includes parts" aria-label="Note">
+        <button class="btn btn-orange text-nowrap">Propose price</button></form>
+      <div class="form-text">The customer can accept your price, reject it or send a new offer.</div>
+    </div>
+  </div>
+  {% if booking.provider %}<form method="post" action="{% url 'providers:booking_action' booking.pk 'reject' %}" class="mt-3" data-confirm="Reject this booking request?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Reject request</button></form>{% endif %}
+{% elif booking.status == 'countered' %}
+  <p class="mb-0"><i class="bi bi-hourglass-split text-orange me-1"></i>You proposed <strong>{{ booking.current_price|taka }}</strong>. Waiting for the customer to answer.</p>
+{% elif booking.status == 'awaiting_fee' %}
+  <p class="mb-0"><i class="bi bi-hourglass-split text-orange me-1"></i>Price agreed at <strong>{{ booking.agreed_price|taka }}</strong>. The booking is confirmed when the customer pays the NEH platform fee.</p>
+{% elif booking.status == 'confirmed' %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h2 class="h5 fw-semibold mb-1">Booking confirmed</h2><div class="text-muted">Be there on {{ booking.preferred_date|date:"l, d M"|default:"the agreed day" }}{% if booking.preferred_time %} at {{ booking.preferred_time|time:"g:i A" }}{% endif %}.</div></div>
+    <form method="post" action="{% url 'providers:booking_action' booking.pk 'start' %}">{% csrf_token %}<button class="btn btn-primary btn-lg"><i class="bi bi-play-fill me-1"></i>Start job</button></form>
+  </div>
+{% elif booking.status == 'in_progress' %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h2 class="h5 fw-semibold mb-1">Job in progress</h2><div class="text-muted">Mark it as completed when the work is done.</div></div>
+    <form method="post" action="{% url 'providers:booking_action' booking.pk 'complete' %}" data-confirm="Mark this job as completed?">{% csrf_token %}<button class="btn btn-teal btn-lg"><i class="bi bi-check2-circle me-1"></i>Mark completed</button></form>
+  </div>
+{% elif booking.status == 'provider_completed' %}
+  <p class="mb-0"><i class="bi bi-hourglass-split text-orange me-1"></i>You marked the job as completed. Waiting for the customer to confirm.</p>
+{% elif booking.needs_service_payment %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h2 class="h5 fw-semibold mb-1">Collect {{ booking.agreed_price|taka }}</h2><div class="text-muted">The customer pays you in cash or by bKash through NEH.</div></div>
+    <form method="post" action="{% url 'providers:booking_action' booking.pk 'cash-received' %}" data-confirm="Did you receive the full amount in cash?">{% csrf_token %}<button class="btn btn-teal"><i class="bi bi-cash-coin me-1"></i>I received cash</button></form>
+  </div>
+{% elif booking.status == 'completed' %}
+  <p class="mb-0"><i class="bi bi-check2-circle text-teal me-1"></i>Job completed.
+  {% if service_payment.method == 'cash' %}You received {{ service_payment.amount|taka }} in cash.
+  {% elif service_payment.provider_released %}{{ service_payment.amount|taka }} was released to you on {{ service_payment.released_at|date:"d M Y" }}.
+  {% elif service_payment %}The customer paid {{ service_payment.amount|taka }} by bKash. NEH will release it after the admin checks it.{% endif %}
+  {% if service_payment.is_simulated %}<span class="status-badge status-orange">SIMULATED</span>{% endif %}</p>
+{% elif booking.status == 'rejected' %}<p class="mb-0 text-muted">You rejected this request.</p>
+{% else %}<p class="mb-0 text-muted">This booking was cancelled.</p>{% endif %}
+</div></div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="card mb-4"><div class="card-body p-4">
+      <h2 class="h6 fw-semibold mb-3">Job information</h2>
+      <dl class="row small mb-0">
+        <dt class="col-sm-4 text-muted fw-normal">Service</dt><dd class="col-sm-8">{{ booking.service_name }} <span class="text-muted">({{ booking.category.name }})</span></dd>
+        <dt class="col-sm-4 text-muted fw-normal">Date &amp; time</dt><dd class="col-sm-8">{{ booking.preferred_date|date:"l, d M Y"|default:"—" }} {{ booking.preferred_time|time:"g:i A" }}</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Location</dt><dd class="col-sm-8">{{ booking.service_location }}{% if distance is not None %} <span class="text-muted">({{ distance }} km away)</span>{% endif %}</dd>
+        <dt class="col-sm-4 text-muted fw-normal">Problem</dt><dd class="col-sm-8">{{ booking.problem_description|linebreaksbr }}</dd>
+        {% if booking.additional_instructions %}<dt class="col-sm-4 text-muted fw-normal">Instructions</dt><dd class="col-sm-8">{{ booking.additional_instructions|linebreaksbr }}</dd>{% endif %}
+      </dl>
+      {% if map_points %}<div id="job-map" class="map map-sm mt-3" data-points="{{ map_points|to_json|force_escape }}"></div>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card mb-4"><div class="card-body p-4">
+      <h2 class="h6 fw-semibold mb-3">Customer</h2>
+      <div class="d-flex gap-2 align-items-center mb-3"><span class="avatar-sm avatar-initials">{{ booking.customer.full_name|initials }}</span><span class="fw-semibold">{{ booking.customer.full_name }}</span></div>
+      <div class="d-flex gap-2">
+        {% if booking.provider %}<a href="{% url 'providers:conversation' booking.customer.pk %}" class="btn btn-sm btn-primary flex-fill"><i class="bi bi-chat-dots me-1"></i>Message</a>{% endif %}
+        <a href="tel:{{ booking.contact_phone|default:booking.customer.phone }}" class="btn btn-sm btn-white flex-fill"><i class="bi bi-telephone me-1"></i>Call</a>
+      </div>
+    </div></div>
+    <div class="card mb-4"><div class="card-body p-4">
+      <h2 class="h6 fw-semibold mb-3">Price negotiation history</h2>
+      {% if negotiations %}<ul class="timeline">
+        {% for n in negotiations %}
+        <li class="{{ n.proposed_by }}"><span class="marker"></span>
+          <div class="d-flex justify-content-between gap-2"><strong>{% if n.proposed_by == 'provider' %}You proposed{% else %}Customer offered{% endif %} {{ n.amount|taka }}</strong><span class="small text-muted text-end">{{ n.get_status_display }}</span></div>
+          <div class="small text-muted">{{ n.created_at|date:"d M, g:i A" }}{% if n.note %} · "{{ n.note }}"{% endif %}</div>
+        </li>
+        {% endfor %}
+      </ul>{% else %}<p class="small text-muted mb-0">No price offers yet.</p>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% if map_points %}<script>NEH_initProviderMap(document.getElementById("job-map"));</script>{% endif %}{% endblock %}

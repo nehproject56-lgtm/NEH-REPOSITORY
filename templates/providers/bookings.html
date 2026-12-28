@@ -1,0 +1,20 @@
+{% extends "providers/provider_base.html" %}
+{% block title %}Bookings &amp; Jobs{% endblock %}
+{% block dash %}
+<h1 class="h3 fw-bold mb-3">Bookings &amp; Jobs</h1>
+<ul class="nav nav-pills mb-3 small gap-1">
+  <li class="nav-item"><a class="nav-link {% if status == 'all' %}active{% endif %}" href="?">All</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'pending' %}active{% endif %}" href="?status=pending">Pending requests</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'accepted' %}active{% endif %}" href="?status=accepted">Accepted</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'active' %}active{% endif %}" href="?status=active">Active jobs</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'completed' %}active{% endif %}" href="?status=completed">Completed</a></li>
+  <li class="nav-item"><a class="nav-link {% if status == 'closed' %}active{% endif %}" href="?status=closed">Rejected / Cancelled</a></li>
+</ul>
+{% if sos_requests %}
+<div class="card border-danger mb-3"><div class="card-body">
+  <h2 class="h6 fw-semibold mb-2"><span class="status-badge badge-sos me-1">SOS</span>Open emergency requests</h2>
+  {% include "providers/_booking_list.html" with bookings=sos_requests %}
+</div></div>
+{% endif %}
+<div class="card"><div class="card-body py-2">{% include "providers/_booking_list.html" with empty="No bookings here yet." %}</div></div>
+{% endblock %}
