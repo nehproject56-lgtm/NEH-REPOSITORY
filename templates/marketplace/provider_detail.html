@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load neh_tags %}
+{% block title %}{{ provider.display_name }}{% endblock %}
+{% block leaflet %}{% include "partials/leaflet.html" %}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav class="small mb-3"><a href="{% url 'marketplace:home' %}">Home</a> / <a href="{% url 'marketplace:services' %}">Services</a>{% if provider.primary_category %} / <a href="{{ provider.primary_category.get_absolute_url }}">{{ provider.primary_category }}</a>{% endif %} / <span class="text-muted">{{ provider.display_name }}</span></nav>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card mb-4"><div class="card-body p-4">
+        <div class="d-flex flex-column flex-sm-row gap-4 provider-card provider-hero">
+          {% include "partials/avatar.html" with p=provider cls="" %}
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <h1 class="h3 fw-bold mb-0">{{ provider.display_name }}</h1>
+              {% if provider.is_verified %}<span class="badge-soft badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>{% endif %}
+            </div>
+            <div class="text-muted mb-2">{{ provider.headline }}</div>
+            <div class="d-flex flex-wrap align-items-center gap-3 small">
+              <span>{% stars provider.rating_avg|default:0 provider.rating_count %}</span>
+              {% if provider.experience_years %}<span><i class="bi bi-briefcase me-1 text-teal"></i>{{ provider.experience_years }} years experience</span>{% endif %}
+              <span><i class="bi bi-check2-circle me-1 text-teal"></i>{{ completed_jobs }} jobs on NEH</span>
+            </div>
+            <div class="d-flex flex-wrap gap-1 mt-3">
+              {% include "partials/availability.html" with p=provider %}
+              {% for c in provider.categories.all %}<span class="badge-soft bg-navy-subtle text-navy"><i class="bi bi-{{ c.icon }} me-1"></i>{{ c.name }}</span>{% endfor %}
+              {% if provider.has_negotiable_service %}<span class="badge-soft badge-negotiable"><i class="bi bi-arrow-left-right me-1"></i>Price negotiable</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        <hr class="my-4">
+        <h2 class="h6 fw-semibold">About</h2>
+        <p class="mb-0" style="white-space:pre-line">{{ provider.description|default:"No biography added yet." }}</p>
+        {% if provider.skills %}<h2 class="h6 fw-semibold mt-4">Skills &amp; experience</h2>
+        <p class="mb-0" style="white-space:pre-line">{{ provider.skills }}</p>{% endif %}
+      </div></div>
+
+      <div class="card mb-4"><div class="card-body p-4">
+        <h2 class="h5 fw-semibold mb-3">Available services &amp; listed prices</h2>
+        <div class="list-group list-group-flush">
+          {% for s in services %}
+          <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            {% if s.image %}<img src="{{ s.image.url }}" alt="{{ s.title }}" class="service-thumb">{% endif %}
+            <div class="flex-grow-1">
+              <div class="fw-semibold text-navy">{{ s.title }}</div>
+              <div class="small text-muted">{{ s.category.name }}{% if s.description %} · {{ s.description }}{% endif %}</div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="text-end"><div class="fw-bold text-navy">{{ s.price|taka }}</div><div class="small text-muted">{{ s.price_unit }}</div>{% include "partials/price_type.html" with s=s %}</div>
+              {% if not user.is_provider %}<a href="{% url 'bookings:booking_create' provider.pk %}?service={{ s.pk }}" class="btn btn-sm btn-outline-teal">Book</a>{% endif %}
+            </div>
+          </div>
+          {% empty %}<p class="text-muted mb-0">This provider has not listed any services yet.</p>
+          {% endfor %}
+        </div>
+        {% if provider.has_negotiable_service %}<p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>For negotiable services, the final price is decided by discussion between you and the provider.</p>{% endif %}
+      </div></div>
+
+      <div class="card"><div class="card-body p-4">
+        <div class="row g-4">
+          <div class="col-md-4 text-center border-end-md">
+            <div class="display-5 fw-bold text-navy">{{ provider.rating_avg|default:0|floatformat:1 }}</div>
+            {% stars provider.rating_avg|default:0 size="lg" %}
+            <div class="small text-muted mt-1">{{ provider.rating_count }} review{{ provider.rating_count|pluralize }}</div>
+          </div>
+          <div class="col-md-8">
+            {% for b in breakdown %}
+            <div class="d-flex align-items-center gap-2 small mb-1"><span style="width:28px">{{ b.star }} <i class="bi bi-star-fill stars"></i></span><div class="progress flex-grow-1" style="height:8px"><div class="progress-bar" style="width:{{ b.pct }}%;background:var(--neh-orange)"></div></div><span class="text-muted" style="width:24px">{{ b.count }}</span></div>
+            {% endfor %}
+          </div>
+        </div>
+        <hr class="my-4">
+        <h2 class="h5 fw-semibold mb-3">Customer reviews</h2>
+        {% for r in reviews %}
+        <div class="mb-4">
+          <div class="d-flex justify-content-between"><div class="d-flex align-items-center gap-2"><span class="avatar-sm avatar-initials">{{ r.customer.full_name|initials }}</span><div><div class="fw-semibold">{{ r.customer.full_name }}</div><div>{% stars r.rating %}</div></div></div><span class="small text-muted">{{ r.created_at|date:"d M Y" }}</span></div>
+          {% if r.comment %}<p class="mt-2 mb-0">{{ r.comment }}</p>{% endif %}
+        </div>
+        {% empty %}<p class="text-muted mb-0">No reviews yet. Be the first to book and review!</p>{% endfor %}
+      </div></div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card mb-4 position-sticky" style="top:88px"><div class="card-body p-4">
+        <div class="small text-muted">Starting from</div>
+        <div class="h3 fw-bold text-navy mb-1">{{ provider.starting_price|taka }}</div>
+        <div class="small text-muted mb-3">+ NEH platform fee shown before you pay</div>
+        {% if user.is_provider %}
+          <div class="alert alert-info small mb-0">You are logged in as a provider.</div>
+        {% else %}
+        {% if not provider.is_available_now %}<div class="alert alert-secondary small py-2"><i class="bi bi-slash-circle me-1"></i>This provider is currently unavailable. You can still send a request for a later date.</div>{% endif %}
+        <div class="d-grid gap-2">
+          {% if services %}<a href="{% url 'bookings:booking_create' provider.pk %}" class="btn btn-teal btn-lg"><i class="bi bi-calendar-plus me-1"></i>Book Now</a>{% endif %}
+          <a href="{% url 'bookings:conversation' provider.pk %}" class="btn btn-primary"><i class="bi bi-chat-dots me-1"></i>Contact Provider</a>
+          {% if provider.phone %}<a href="tel:{{ provider.phone }}" class="btn btn-white"><i class="bi bi-telephone me-1"></i>Call {{ provider.phone }}</a>{% endif %}
+        </div>
+        {% endif %}
+        <hr>
+        <div class="small d-grid gap-2">
+          <div><i class="bi bi-geo-alt text-teal me-2"></i><strong>Location:</strong> {{ provider.location }}</div>
+          <div><i class="bi bi-signpost-split text-teal me-2"></i><strong>Service area:</strong> {{ provider.service_area|default:provider.location }}</div>
+          {% if distance is not None %}<div><i class="bi bi-clock text-teal me-2"></i><strong>{{ distance }} km away</strong> · estimated arrival ~{{ eta }} min</div>{% endif %}
+        </div>
+        {% if map_points %}<div id="provider-map" class="map map-sm mt-3" data-points="{{ map_points|to_json|force_escape }}"></div>{% endif %}
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>NEH_initProviderMap(document.getElementById("provider-map"));</script>{% endblock %}
